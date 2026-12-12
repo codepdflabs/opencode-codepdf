@@ -1,0 +1,13 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugin": [
+    "opencode-codepdf"
+  ],
+  "mcp": {
+    "codepdf": {
+      "type": "remote",
+      "url": "https://codepdf.dev/api/mcp",
+      "enabled": true
+    }
+  }
+}

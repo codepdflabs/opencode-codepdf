@@ -1,0 +1,41 @@
+{
+  "name": "opencode-codepdf",
+  "version": "2.0.0",
+  "description": "OpenCode plugin & MCP integration for CodePDF: generate multi-page Flexbox PDF templates, standalone code across 23 PDF libraries in 8 runtimes, and zero-knowledge encrypted live PDF previews.",
+  "type": "module",
+  "main": "./index.ts",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "files": [
+    "index.ts",
+    "opencode.json",
+    "skills",
+    "README.md"
+  ],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "pdf",
+    "codepdf",
+    "mcp",
+    "react-pdf",
+    "reportlab",
+    "weasyprint"
+  ],
+  "license": "MIT",
+  "homepage": "https://codepdf.dev/mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/codepdflabs/opencode-codepdf.git",
+    "directory": "integrations/packages/opencode"
+  },
+  "peerDependencies": {
+    "@opencode-ai/plugin": "*"
+  },
+  "peerDependenciesMeta": {
+    "@opencode-ai/plugin": {
+      "optional": true
+    }
+  }
+}
