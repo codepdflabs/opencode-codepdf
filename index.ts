@@ -67,6 +67,29 @@ async function callMcpTool(name: string, args: Record<string, unknown>): Promise
 export const CodePdfPlugin = async (): Promise<OpenCodePluginHooks> => {
   return {
     tool: {
+      codepdf_discover: {
+        description:
+          'Discover Templates: Search CodePDF’s 100 built-in production PDF templates by use case, natural-language query, category, or exact slug before building from scratch. Pass a matching templateSlug into codepdf_create.',
+        args: {
+          query: {
+            type: 'string',
+            description: 'Natural-language use case or keywords (e.g., "SaaS subscription invoice", "bill of lading").',
+          },
+          category: {
+            type: 'string',
+            description: 'Optional category filter (e.g., Business, Finance, Legal, Healthcare, HR, Logistics, Certificates, Forms).',
+          },
+          slug: {
+            type: 'string',
+            description: 'Optional exact template slug to inspect.',
+          },
+          limit: {
+            type: 'number',
+            description: 'Max matching templates to return (1-50, default 10).',
+          },
+        },
+        execute: async (input) => callMcpTool('discover_templates', input),
+      },
       codepdf_create: {
         description:
           '1-Call Create: Classify static vs. dynamic values, build a multi-page Flexbox PDF template, generate dataModel + Draft 2020-12 JSON Schema, auto-match the best library from your techStack across 23 PDF libraries, and return .pdftemplate + runnable code (never uploads automatically).',
