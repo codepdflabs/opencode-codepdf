@@ -1,18 +1,20 @@
 ---
 name: codepdf
 description: >-
-  Create, edit, preview, and share production PDF templates, data models, Draft
-  2020-12 JSON Schemas, and runnable PDF generation code across 23 libraries in
-  8 runtimes using the focused 3-tool CodePDF MCP server (create_template,
-  edit_template, share_template) or HTTP plugin API. Use when the user asks to
-  create an invoice, receipt, resume, certificate, report, proposal, letter,
-  custom PDF layout, edit an existing .pdftemplate or existing PDF code, or
-  share a PDF preview link.
+  Create, edit, preview, and share production PDF templates (including Charts,
+  SVG Vectors, Multi-Column layouts, Footnotes, tables, QR/barcodes, and empty
+  AcroForm fields), Draft 2020-12 JSON Schemas, and runnable code across 23 PDF
+  libraries in 8 languages — JS/TS/Node (@react-pdf/renderer, pdf-lib, jsPDF,
+  pdfmake, PDFKit, Puppeteer, Playwright, HTML/CSS), Python (ReportLab,
+  WeasyPrint, fpdf2, xhtml2pdf), PHP (Dompdf, TCPDF, FPDF), Rust (printpdf,
+  lopdf, pdf-writer), Go (gpdf, gofpdf), C#/.NET (QuestPDF), Java (Apache
+  PDFBox), and Ruby (Prawn) — using CodePDF MCP (create_template, edit_template,
+  share_template). Never pre-fills AcroForm fields.
 ---
 
 # CodePDF — 3-Tool PDF Template, Schema, Codegen & Share Skill
 
-Build production PDF templates, inferred data models, Draft 2020-12 JSON Schemas, and runnable standalone code across **23 PDF libraries in 8 runtimes** using CodePDF's 3 focused MCP tools: **`create_template`**, **`edit_template`**, and **`share_template`**.
+Build production PDF templates, inferred data models, Draft 2020-12 JSON Schemas, and runnable standalone code across **23 PDF libraries in 8 languages** (JS/TS/Node, Python, PHP, Rust, Go, C#/.NET, Java, Ruby) using CodePDF's 3 focused MCP tools: **`create_template`**, **`edit_template`**, and **`share_template`**.
 
 ## 1. Choose Execution Channel
 
@@ -39,11 +41,12 @@ Follow these steps in **1 tool call**:
      - **`"backend"`:** Standard server runtimes (Python, PHP, .NET, Go, Rust, Java, Ruby).
    - Pass `library` (if explicitly requested) OR `techStack` (`runtime`, `framework`, `environment`, `dependencies`) + `projectContext` (`usesTypeScript`, `moduleFormat`, `packageManager`, `existingTemplateDir`, `testDirectory`, `testFramework`, `detectedPdfLibrariesInCode`, `referenceFiles`, `codingConventions`). Local stdio MCP auto-detects manifests, source files, `'use client'`, and edge hints.
    - Always check and follow returned `techStackResolution.compatibilityNotes`, `techStackResolution.compatibilityWarnings`, and `libraryCaveats` (see [references/libraries-and-runtimes.md](./references/libraries-and-runtimes.md) for all 23 library caveats).
-2. **Determine the use case** (`documentType` or built-in gallery `templateSlug`) and **separate static vs. dynamic values**:
+2. **Determine the use case & components** (`documentType` or built-in gallery `templateSlug`) and **separate static vs. dynamic values**:
+   - Consider all modern CodePDF components when structuring the layout: multi-page Flexbox sections, KPI cards, tables, QR/barcodes, **data-driven vector `chart`** (`bar`, `line`, `pie`, `donut`, `gauge`, `gantt`, `sparkline` — static `data` or dynamic `arrayFieldName` bound in `dataModel`), **inline `svgVector`**, **`multiColumn`** (2–4 balanced columns), **`footnote` / `footnotes`** (supports `{{var}}`), page **`watermarkText` / `batesPrefix`**, and interactive **`formFields`**.
    - Keep boilerplate, section headings, labels, and column headers **static**.
-   - Express dynamic values using `{{var}}` tokens and pass structured `fields` + `table`/`tables` aligned with the project's real data models so CodePDF builds `dataModel`, `sampleData`, and a Draft 2020-12 `jsonSchema`.
+   - Express dynamic values using `{{var}}` tokens and pass structured `fields`, `chart.arrayFieldName`, and `table`/`tables` aligned with the project's real data models so CodePDF builds `dataModel`, `sampleData`, and a Draft 2020-12 `jsonSchema`.
    - Escape literal template syntax in prose as `\{{var}}` or set `disableBindings: true`.
-    - **AcroForm fields stay empty:** interactive form fields (`FormTextField`, `Checkbox`, `RadioButton`, `Dropdown`, `Signature`) are filled in by the person completing the PDF. Never pre-fill or bind their values; CodePDF clears any value it receives for them.
+   - **AcroForm fields ALWAYS stay empty:** interactive form fields (`FormTextField`, `Checkbox`, `RadioButton`, `Dropdown`, `Signature`) are filled in by the person completing the PDF. Never pre-fill or bind their values; CodePDF automatically strips any pre-filled value/binding and excludes them from `dataModel`.
 3. **Structure template code cleanly into ONE file or ONE folder** via `codeStructure`:
    - **`codeStructure: "file"` (default):** Emit ONE self-contained template code file kept in the **exact same folder as the `.pdftemplate`** (e.g., `templates/saas-invoice.pdftemplate` + `templates/saas-invoice.tsx`, or `src/pdf/invoice.pdftemplate` + `src/pdf/invoice.js`).
    - **`codeStructure: "folder"`:** Group the `.pdftemplate`, entry code file, and any helper/style/type files for that template inside ONE dedicated per-template folder (e.g., `templates/saas-invoice/`).
