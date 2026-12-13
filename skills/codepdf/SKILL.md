@@ -38,6 +38,26 @@ Before loading or calling any execution channel, inspect the current workspace t
 | **Java (Spring Boot / JVM)** | `pdfbox` (Apache PDFBox 3.x) | — | Uses PDFBox 3.x `Standard14Fonts.FontName.*` API. |
 | **Ruby (Rails)** | `prawn` | — | Register a TTF font via `font_families.update` for non-WinAnsi UTF-8 characters. |
 
+### 4. Fallback & Template Creation Standards (When Tech Stack Is Not Found)
+
+Whenever the project's tech stack is missing or outside the 8 native languages above, apply these deterministic **CodePDF Template Creation Standards**:
+
+- **Sibling JVM / .NET Languages (Ecosystem Bridge):**
+  - `Kotlin`, `Scala`, `Groovy`, `Clojure` → pass `techStack: { runtime: "<language>" }` (resolves to `pdfbox` on the shared JVM via Java interop).
+  - `F#`, `VB.NET` → pass `techStack: { runtime: "<language>" }` (resolves to `questpdf` as a sibling .NET CLR assembly/module).
+- **Unsupported Project Language (e.g., Elixir/Phoenix, Swift/iOS, Dart/Flutter, C/C++, Zig, R, Perl, Lua):**
+  - Pass `techStack: { runtime: "<detected-language>" }` (without forcing a foreign framework). CodePDF automatically sets `stackStatus: "unsupported_stack"` and applies the **Portable Template Standard**:
+    1. **Artifact Pair:** `templates/<kebab-slug>.pdftemplate` (canonical visual AST) + `templates/<kebab-slug>.html` (`library: "html"` — zero-dependency HTML5 + `@page` Print CSS).
+    2. **Typed Data Contract:** Use the returned Draft 2020-12 `jsonSchema` as the strict JSON contract between the host application and the template.
+    3. **Host Integration Bridges:** Render `<slug>.html` via a host-native HTML/Print-to-PDF renderer (Gotenberg, headless Chromium, Swift `WKWebView`, Flutter `printing`, Elixir `ChromicPDF`), **or** compile a dedicated `pdf-worker/` sidecar from the same `.pdftemplate` via `edit_template` using a single static binary (`gpdf` in Go or `printpdf` in Rust) or lightweight script (`pdf-lib` / `reportlab`).
+- **Empty / Greenfield Workspace (No Manifests Detected & No Language Specified):**
+  - If interactive, ask 1 concise question for the user's preferred stack — or if generating immediately, omit `library`/`techStack` so CodePDF applies the **Greenfield Standalone Standard** (`stackStatus: "no_stack_found"`):
+    - **Default Engine:** `library: "pdf-lib"` (pure JS/TS, single dependency, zero React/JSX compiler or native OS binaries, runs across Node.js, Bun, Deno, browsers, and Edge; use `library: "html"` if zero package manager is desired).
+- **Baseline Layout, File & Schema Standards (Always Enforced When No Project PDF Conventions Exist):**
+  - **Folder & Naming:** Kebab-case filenames in `templates/<slug>.pdftemplate` + `templates/<slug>.<ext>` (`codeStructure: "file"`), preserving the `@codepdf-template: templates/<slug>.pdftemplate` header comment; place all PDF smoke tests strictly in `tests/pdf/`.
+  - **Page Geometry & Typography:** `layoutMode: "flow"` (multi-page Flexbox flow), `pageSize: "A4"` (`"LETTER"` for US/Canada documents), `orientation: "portrait"`, `40pt` page margins, and a clean typographic hierarchy (`22pt` title, `13pt` section headings, `10pt` body/tables, `8pt` footer with page numbers).
+  - **Data Model & Empty AcroForms:** Keep labels, headings, and boilerplate static; express dynamic inputs as `camelCase` `{{var}}` tokens and typed table/chart arrays backed by Draft 2020-12 `jsonSchema`; leave all AcroForm fields (`FormTextField`, `Checkbox`, `RadioButton`, `Dropdown`, `Signature`) strictly empty and unbound.
+
 ## 2. Load the Execution Channel
 
 Once you know the project's language, `techStack.environment`, and target `library`:
