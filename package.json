@@ -27,7 +27,7 @@
   "homepage": "https://codepdf.dev/mcp",
   "repository": {
     "type": "git",
-    "url": "https://github.com/codepdflabs/opencode-codepdf.git"
+    "url": "git+https://github.com/codepdflabs/opencode-codepdf.git"
   },
   "peerDependencies": {
     "@opencode-ai/plugin": "*"
